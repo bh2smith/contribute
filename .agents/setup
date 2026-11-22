@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# Prepares a fresh Amp orb: installs the pinned Node (.nvmrc) and Bun
+# (package.json packageManager) and the locked dependencies. Idempotent.
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$repo_root"
+
+step() { printf '==> %s\n' "$*"; }
+timed() {
+  local start=$SECONDS
+  "$@"
+  printf '    (%ss)\n' "$((SECONDS - start))"
+}
+
+tools_dir="$HOME/.local/share/contribute-tools"
+node_major="$(tr -d '[:space:]v' < .nvmrc)"
+bun_version="$(jq -r '.packageManager | sub("^bun@"; "")' package.json)"
+node_home="$tools_dir/node-$node_major"
+bun_home="$tools_dir/bun-$bun_version"
+
+install_node() {
+  if [[ -x "$node_home/bin/node" ]] && "$node_home/bin/node" -v | grep -q "^v$node_major\."; then
+    echo "    Node $("$node_home/bin/node" -v) already installed"
+    return
+  fi
+  local version
+  version="$(curl -fsSL https://nodejs.org/dist/index.json |
+    jq -r --arg p "v$node_major." '[.[] | select(.version | startswith($p))][0].version')"
+  echo "    downloading Node $version"
+  rm -rf "$node_home.tmp"
+  mkdir -p "$node_home.tmp"
+  curl -fsSL "https://nodejs.org/dist/$version/node-$version-linux-x64.tar.xz" |
+    tar -xJ --strip-components=1 -C "$node_home.tmp"
+  rm -rf "$node_home"
+  mv "$node_home.tmp" "$node_home"
+}
+
+install_bun() {
+  if [[ -x "$bun_home/bin/bun" ]] && [[ "$("$bun_home/bin/bun" -v)" == "$bun_version" ]]; then
+    echo "    Bun $bun_version already installed"
+    return
+  fi
+  echo "    downloading Bun $bun_version"
+  local tmp
+  tmp="$(mktemp -d)"
+  curl -fsSL -o "$tmp/bun.zip" \
+    "https://github.com/oven-sh/bun/releases/download/bun-v$bun_version/bun-linux-x64.zip"
+  unzip -q "$tmp/bun.zip" -d "$tmp"
+  mkdir -p "$bun_home/bin"
+  mv "$tmp/bun-linux-x64/bun" "$bun_home/bin/bun"
+  ln -sf bun "$bun_home/bin/bunx"
+  rm -rf "$tmp"
+}
+
+persist_path() {
+  # Put the pinned tools first on PATH for Amp and supervised services, which
+  # start in non-interactive login shells.
+  local marker="# contribute: pinned Node and Bun"
+  if ! grep -Fqx "$marker" "$HOME/.bash_profile" 2>/dev/null; then
+    cat >> "$HOME/.bash_profile" <<EOF
+
+$marker
+export PATH="$tools_dir/node/bin:$tools_dir/bun/bin:\$PATH"
+EOF
+  fi
+  ln -sfn "$node_home" "$tools_dir/node"
+  ln -sfn "$bun_home" "$tools_dir/bun"
+}
+
+step "Installing Node $node_major"
+timed install_node
+step "Installing Bun $bun_version"
+timed install_bun
+step "Persisting PATH"
+persist_path
+
+export PATH="$node_home/bin:$bun_home/bin:$PATH"
+step "Installing dependencies"
+timed bun install --frozen-lockfile
