@@ -23,7 +23,7 @@ The browser loads static assets and public configuration. A visitor selects an o
 
 No application forms for identity or payment information, accounts, cookies, tracking, personal-data persistence, or analytics. Do not append personal information to checkout URLs or echo query parameters into the interface. Hosting providers may independently retain access logs, and checkout providers process personal data under their own policies; operators must review those services rather than claim end-to-end anonymity.
 
-All deliverable assets must work on static hosting. There are no runtime servers, serverless functions, webhooks, or customer databases. Configuration changes require validation and a new static release. Hosting selection and deployment are future work; the repository remains private.
+All deliverable assets must work on static hosting. There are no runtime servers, serverless functions, webhooks, or customer databases. Configuration changes require validation and a new static release. Hosting selection and deployment are future work. The repository is public; production payment links stay in local, git-ignored files.
 
 The compiled deliverable is a single HTML file with CSS and JavaScript included. Maintain the lightweight, fully client-side boundary without runtime CDN dependencies. Vite builds the application, then a Node-only packaging step inlines its assets into dist/index.html. Recipient hosting/embedding constraints remain release work in #7.
 

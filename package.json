@@ -13,6 +13,7 @@
     "build:sandbox": "tsc --noEmit && vite build --mode sandbox && node scripts/package-html.mjs",
     "build:nms-preview": "tsc --noEmit && vite build --mode nms-preview && node scripts/package-html.mjs",
     "build:nms-sandbox": "tsc --noEmit && vite build --mode nms-sandbox && node scripts/package-html.mjs",
+    "build:nms-live": "tsc --noEmit && vite build --mode nms-live && node scripts/package-html.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",

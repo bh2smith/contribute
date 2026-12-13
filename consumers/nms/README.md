@@ -22,6 +22,30 @@ This also produces one `dist/index.html`, explicitly labelled as a sandbox with 
 
 Open a checkout and verify Stripe shows Sandbox and the expected price and billing interval. For donations, choose an amount. Use only Stripe's documented test payment details, never real card information. See [sandbox verification](../../docs/sandbox-verification.md) for links and scope. This demo does not activate membership or confirm payments in the catalog.
 
+## Live build
+
+Production payment links stay out of this public repository and CI. Create a file named `.env.nms-live` in the repository root, which git ignores, with one live Payment Link per option:
+
+```sh
+NMS_LIVE_BASIC_ANNUAL=https://buy.stripe.com/...
+NMS_LIVE_BASIC_MONTHLY=https://buy.stripe.com/...
+NMS_LIVE_PLUS_ANNUAL=https://buy.stripe.com/...
+NMS_LIVE_PLUS_MONTHLY=https://buy.stripe.com/...
+NMS_LIVE_BUILDER_ANNUAL=https://buy.stripe.com/...
+NMS_LIVE_BUILDER_MONTHLY=https://buy.stripe.com/...
+NMS_LIVE_ALUMNI_ANNUAL=https://buy.stripe.com/...
+NMS_LIVE_DONATION_ONE_TIME=https://buy.stripe.com/...
+```
+
+Then build and preview:
+
+```sh
+bun run build:nms-live
+bun run preview
+```
+
+The build fails, naming each variable, if a link is missing or is not a live `https://buy.stripe.com/` link; test-mode `test_` links are rejected. Before sending `dist/index.html` to the school, open each checkout and confirm Stripe shows the intended account, the amount, and the billing interval, without completing a payment. Do not commit the file or the built page, or attach them to issues. Run `bun run build` afterwards to restore the generic catalog in `dist/`.
+
 ## Content basis
 
 The published [membership application](https://www.nelson-mandela-schule.net/en/friends-of-nms/membership-application.html), checked 2026-10-18, is the source for tier names, prices, and summarized benefits. English copy is shortened for the cards; German copy is a draft translation. The pricing direction was confirmed in the implementation conversation. No logos or official design assets have been copied.

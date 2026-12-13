@@ -1,4 +1,4 @@
-import type { CatalogConfig, PaymentOption } from '../../src/core/config';
+import type { CatalogConfig, PaymentOption } from '../../src/core/config.ts';
 
 function membershipOption(
   tier: string,
