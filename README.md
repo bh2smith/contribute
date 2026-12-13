@@ -41,6 +41,6 @@ Edit `src/config/site.ts` to select the catalog and theme. Vite handles bundling
 - [Architecture decisions](docs/adr/)
 - [Implementation issues](https://github.com/bh2smith/contribute/issues)
 
-Repository visibility is private. Deployment and any visibility changes require a separate decision.
+This repository is public. Commit only test-mode payment links; keep production links in local, git-ignored files (see the [consumer live build](consumers/nms/README.md#live-build)). Deployment and any visibility changes require a separate decision.
 
 The handoff is `dist/index.html` (approximately 14 KB with the bilingual starter configuration). CI publishes it as the `contribute-html` artifact. No runtime CDN or package installation is required; checkout still needs internet access.

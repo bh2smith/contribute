@@ -44,7 +44,7 @@ Open the file directly in a modern browser or serve it from static hosting at th
 
 A CMS that strips scripts is not equivalent to static hosting; confirm the recipient's embedding constraints before final packaging. A strict content-security policy may also need an agreed approach for inlined assets.
 
-Deploy only after the release decision; keep the GitHub repository private. Hosted checkout still needs an internet connection even if the final catalog is delivered as one local HTML file. Configuration changes require a rebuild and replacement of the compiled deliverable. Retain the previous deliverable for rollback.
+Deploy only after the release decision. The repository is public, so keep production payment links out of it and out of CI artifacts; build pages with live links locally. Hosted checkout still needs an internet connection even if the final catalog is delivered as one local HTML file. Configuration changes require a rebuild and replacement of the compiled deliverable. Retain the previous deliverable for rollback.
 
 ## Privacy boundary
 
